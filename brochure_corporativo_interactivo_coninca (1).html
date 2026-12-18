@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONINCA, Consorcio de Ingenieros, C.A. | Brochure Corporativo</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- D3.js & TopoJSON para el mapa cartográfico real de Venezuela -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+    <!-- QRCode.js para generar y descargar el Código QR del brochure -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Google Fonts: Inter, Montserrat & Playfair Display (acento editorial) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Configuración de paleta institucional CONINCA -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#0A1A4F',
+                        deep: '#050E2D',
+                        royal: '#001489',
+                        crimson: '#B8121B',
+                        editorial: '#F6F7FA'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y transiciones editoriales pausadas */
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #0B1120;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Trama arquitectónica sutil para fondos oscuros */
+        .engineering-grid {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Contenedor de diapositivas con carril horizontal continuo (1.15s) */
+        .slide-deck {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .slide-track {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .slide {
+            flex: 0 0 100%;
+            width: 100%;
+            min-width: 100%;
+            opacity: 0.35;
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Animación escalonada y pausada de bloques editoriales */
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(18px);
+            transition:
+                opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slide.active .stagger-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide.active .stagger-1 { transition-delay: 0.15s; }
+        .slide.active .stagger-2 { transition-delay: 0.35s; }
+        .slide.active .stagger-3 { transition-delay: 0.55s; }
+        .slide.active .stagger-4 { transition-delay: 0.75s; }
+        .slide.active .stagger-5 { transition-delay: 0.95s; }
+
+        /* Tipografía gigante de agua editorial (como en el brochure de ejemplo) */
+        .watermark-text {
+            -webkit-text-stroke: 1.5px rgba(10, 26, 79, 0.08);
+            color: transparent;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .watermark-text-dark {
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.08);
+            color: transparent;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        /* Pulso suave para los pines del mapa */
+        @keyframes mapPulse {
+            0% { transform: scale(1); opacity: 0.75; }
+            70% { transform: scale(2.15); opacity: 0; }
+            100% { transform: scale(2.15); opacity: 0; }
+        }
+        .map-pin-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: mapPulse 2.4s infinite ease-out;
+        }
+
+        /* Reglas de impresión / Exportar a PDF horizontal (10 páginas) */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 0;
+            }
+            body {
+                background: #FFFFFF !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #presentationWrapper {
+                padding: 0 !important;
+                max-width: none !important;
+            }
+            .slide-deck {
+                min-height: auto !important;
+                overflow: visible !important;
+            }
+            .slide-track {
+                display: block !important;
+                transform: none !important;
+                transition: none !important;
+            }
+            .slide {
+                position: relative !important;
+                display: flex !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                transform: none !important;
+                page-break-after: always;
+                break-after: page;
+                min-height: 100vh !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .stagger-item {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 selection:bg-crimson selection:text-white">
+
+    <!-- Definición SVG reutilizable del Logotipo Oficial de CONINCA (Proporciones Exactas 356x212) -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+        <symbol id="coninca-logo" viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet">
+            <!-- "C" roja circular abierta -->
+            <path d="M 123.0 95.8 A 66 66 0 1 0 123.0 184.2 L 105.2 168.1 A 42 42 0 1 1 105.2 111.9 Z" fill="#B80918"/>
+            <!-- "O" azul marino concéntrica perfectamente circular -->
+            <circle cx="74" cy="140" r="27" fill="none" stroke="#000054" stroke-width="11"/>
+            <!-- Techo pentagonal azul rey -->
+            <polygon points="134,80 241,6 348,80 348,112 134,112" fill="#000894"/>
+            <!-- Letras geométricas "N I N C Λ" en azul marino -->
+            <g fill="#000054">
+                <path d="M 134 156 V 120 H 143.5 L 162.5 143 V 120 H 171.5 V 156 H 162.5 L 143 132.5 V 156 Z"/>
+                <rect x="184" y="120" width="9.5" height="36"/>
+                <path d="M 206 156 V 120 H 215.5 L 234.5 143 V 120 H 243.5 V 156 H 234.5 L 215 132.5 V 156 Z"/>
+                <path d="M 290.5 149.5 C 286.8 154.1 281.0 156.9 274.0 156.9 C 262.0 156.9 254.0 148.8 254.0 138.0 C 254.0 127.2 262.0 119.1 274.0 119.1 C 281.0 119.1 286.8 121.9 290.5 126.5 L 283.6 132.1 C 281.2 129.2 278.0 127.6 274.1 127.6 C 267.6 127.6 263.6 131.9 263.6 138.0 C 263.6 144.1 267.6 148.4 274.1 148.4 C 278.0 148.4 281.2 146.8 283.6 143.9 Z"/>
+                <polygon points="300.5,156 320.5,120 329.5,120 348.5,156 338.0,156 324.8,130.6 311.2,156"/>
+            </g>
+            <!-- Barra base sólida azul marino -->
+            <rect x="134" y="164" width="214" height="42" fill="#000054"/>
+        </symbol>
+    </svg>
+
+    <!-- Barra Superior de Controles (No se imprime en PDF) -->
+    <header class="no-print w-full bg-slate-950/90 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur">
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="goToSlide(0)" class="bg-white rounded-lg px-2 py-1 flex items-center cursor-pointer hover:opacity-90 transition" title="Volver a la Portada">
+                <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-6 w-auto" role="img" aria-label="CONINCA">
+                    <use href="#coninca-logo"></use>
+                </svg>
+            </button>
+            <div class="hidden sm:block">
+                <p class="font-display font-bold text-xs text-white tracking-wider uppercase">Brochure Corporativo</p>
+                <p class="text-[11px] text-slate-400">Ingeniería, Construcción, Mantenimiento Petrolero y Procura</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="goToSlide(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer" title="Ir al Índice">
+                Índice
+            </button>
+            <span id="slideCounterBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-display font-bold text-xs">
+                01 / 10
+            </span>
+            <button type="button" id="btnFullscreen" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Ver en pantalla completa">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                <span class="hidden md:inline">Pantalla completa</span>
+            </button>
+            <button type="button" id="btnPrintPdf" class="px-3 py-1.5 rounded-lg bg-royal hover:bg-blue-800 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Exportar a PDF horizontal">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>PDF</span>
+            </button>
+            <button type="button" id="btnOpenQr" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-navy text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Generar y descargar Código QR">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m0 0h4m-4 0v4m0-7h4"/></svg>
+                <span>Código QR</span>
+            </button>
+            <button type="button" id="btnShare" class="px-3 py-1.5 rounded-lg bg-crimson hover:bg-red-700 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Copiar resumen para compartir">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                <span>Compartir</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de la Presentación Horizontal 16:9 -->
+    <main id="presentationWrapper" class="flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+        <div id="slideDeck" class="slide-deck rounded-2xl shadow-2xl bg-white ring-1 ring-white/10 group/deck">
+            <!-- Barra de Progreso Horizontal Superior -->
+            <div class="no-print absolute top-0 left-0 right-0 h-1 bg-slate-200/30 z-30">
+                <div id="slideProgressBar" class="h-full bg-crimson transition-all duration-700 ease-out" style="width: 10%;"></div>
+            </div>
+
+            <!-- Flechas Laterales Flotantes para Pasar Diapositivas Horizontalmente -->
+            <button type="button" id="btnFloatPrev" aria-label="Diapositiva anterior" class="no-print hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-slate-950/60 hover:bg-crimson text-white shadow-lg backdrop-blur-sm border border-white/15 absolute left-3 top-1/2 -translate-y-1/2 z-30 transition-all duration-300 opacity-70 hover:opacity-100 disabled:opacity-0 disabled:pointer-events-none cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button type="button" id="btnFloatNext" aria-label="Diapositiva siguiente" class="no-print hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-slate-950/60 hover:bg-crimson text-white shadow-lg backdrop-blur-sm border border-white/15 absolute right-3 top-1/2 -translate-y-1/2 z-30 transition-all duration-300 opacity-70 hover:opacity-100 disabled:opacity-0 disabled:pointer-events-none cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <!-- Carril Horizontal de Diapositivas -->
+            <div id="slideTrack" class="slide-track">
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 01: PORTADA CORPORATIVA EDITORIAL                          -->
+            <!-- ================================================================= -->
+            <section class="slide active relative flex flex-col justify-between bg-deep text-white engineering-grid min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="0">
+                <!-- Acentos geométricos editoriales (círculos finos y barra lateral) -->
+                <div class="absolute inset-y-0 left-0 w-2.5 bg-crimson"></div>
+                <svg class="absolute -right-24 -top-24 w-[480px] h-[480px] opacity-20 pointer-events-none" viewBox="0 0 400 400" fill="none">
+                    <circle cx="200" cy="200" r="185" stroke="#FFFFFF" stroke-width="1"/>
+                    <circle cx="200" cy="200" r="135" stroke="#B8121B" stroke-width="1.2" stroke-dasharray="6 6"/>
+                    <line x1="20" y1="200" x2="380" y2="200" stroke="#FFFFFF" stroke-width="0.6" stroke-opacity="0.4"/>
+                    <line x1="200" y1="20" x2="200" y2="380" stroke="#FFFFFF" stroke-width="0.6" stroke-opacity="0.4"/>
+                </svg>
+
+                <!-- Encabezado de Portada -->
+                <div class="relative z-10 px-8 sm:px-14 pt-8 sm:pt-10 flex items-center justify-between">
+                    <div class="stagger-item stagger-1 flex items-center gap-3">
+                        <span class="font-display font-black text-2xl sm:text-3xl text-crimson tracking-tight">+37</span>
+                        <div class="h-6 w-px bg-white/25"></div>
+                        <span class="font-display font-semibold text-[11px] sm:text-xs tracking-[0.22em] text-slate-300 uppercase">
+                            Años de Ingeniería &bull; Desde 1987
+                        </span>
+                    </div>
+                    <span class="stagger-item stagger-1 text-[11px] font-display font-semibold tracking-[0.2em] text-slate-400 uppercase hidden sm:inline">
+                        Edición 2026 &mdash; 2027
+                    </span>
+                </div>
+
+                <!-- Bloque Central de Portada -->
+                <div class="relative z-10 px-8 sm:px-14 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="stagger-item stagger-1 inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/10 border border-white/15">
+                            <span class="w-2 h-2 rounded-full bg-crimson"></span>
+                            <span class="font-display font-bold text-[10px] sm:text-xs tracking-[0.2em] uppercase text-slate-200">
+                                Sector Petrolero, Energético e Industrial
+                            </span>
+                        </div>
+
+                        <div class="stagger-item stagger-2">
+                            <p class="font-display font-medium text-sm sm:text-base tracking-[0.35em] text-red-400 uppercase mb-2">
+                                Brochure
+                            </p>
+                            <h1 class="font-display font-black text-4xl sm:text-6xl lg:text-[64px] leading-[0.98] tracking-tight uppercase">
+                                Corporativo
+                            </h1>
+                        </div>
+
+                        <p class="stagger-item stagger-3 text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed font-light">
+                            <strong class="text-white font-semibold">CONINCA, Consorcio de Ingenieros, C.A.</strong> &mdash; Soluciones integrales en ingeniería, construcción, mantenimiento petrolero y procura para operadoras internacionales en Venezuela.
+                        </p>
+
+                        <div class="stagger-item stagger-4 pt-2 flex flex-wrap items-center gap-4">
+                            <button type="button" onclick="goToSlide(1)" class="no-print px-6 py-3 rounded-xl bg-crimson hover:bg-red-700 text-white font-display font-bold text-xs tracking-wider uppercase transition shadow-lg flex items-center gap-2 cursor-pointer">
+                                <span>Explorar Brochure</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                            </button>
+                            <span class="text-xs font-display tracking-widest text-slate-400 uppercase">
+                                RIF: J-07551514-5 &bull; RNC Habilitada
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Editorial del Logotipo Oficial -->
+                    <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                        <div class="stagger-item stagger-3 bg-white rounded-2xl p-8 sm:p-10 shadow-2xl border-t-4 border-crimson flex flex-col items-center w-full max-w-[360px]">
+                            <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-28 sm:h-32 w-auto max-w-full" role="img" aria-label="Logo oficial CONINCA">
+                                <use href="#coninca-logo"></use>
+                            </svg>
+                            <div class="w-12 h-0.5 bg-crimson my-4"></div>
+                            <p class="font-display font-extrabold text-[11px] sm:text-xs tracking-[0.2em] text-navy uppercase text-center">
+                                Consorcio de Ingenieros, C.A.
+                            </p>
+                            <p class="text-[11px] text-slate-500 mt-1 text-center">
+                                Maracay (Aragua) &bull; Anaco (Anzoátegui)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie de Portada (Claim estilo Lifting) -->
+                <div class="relative z-10 px-8 sm:px-14 pb-7 flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-4">
+                    <div class="stagger-item stagger-4">
+                        <p class="font-display font-black text-xs sm:text-sm tracking-[0.22em] text-white uppercase">
+                            Nuestra Ingeniería <span class="text-crimson">&bull;</span> Su Respaldo Operativo
+                        </p>
+                    </div>
+                    <p class="stagger-item stagger-5 text-[11px] text-slate-400 font-display tracking-widest uppercase">
+                        Venezuela &bull; 01
+                    </p>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 02: ÍNDICE INTERACTIVO                                     -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-white min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="1">
+                <!-- Encabezado Editorial -->
+                <div class="px-8 sm:px-14 pt-6 flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-8 w-auto" role="img" aria-label="CONINCA">
+                            <use href="#coninca-logo"></use>
+                        </svg>
+                        <span class="h-4 w-px bg-slate-300"></span>
+                        <span class="font-display font-semibold text-xs text-slate-500 tracking-wide">Brochure Corporativo</span>
+                    </div>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">02</span>
+                </div>
+
+                <!-- Cuerpo del Índice -->
+                <div class="flex-1 px-8 sm:px-14 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-4 stagger-item stagger-1">
+                        <span class="font-display font-bold text-xs tracking-[0.25em] text-crimson uppercase">Contenido</span>
+                        <h2 class="font-display font-black text-4xl sm:text-5xl text-navy mt-2 tracking-tight">
+                            Índice
+                        </h2>
+                        <div class="w-14 h-1.5 bg-crimson rounded-full mt-4 mb-4"></div>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            Seleccione cualquier sección para navegar directamente al contenido corporativo, técnico y comercial de <strong>CONINCA</strong>.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-8 stagger-item stagger-2">
+                        <div class="divide-y divide-slate-200 border-t border-b border-slate-200">
+                            <button type="button" onclick="goToSlide(2)" class="w-full py-3.5 px-3 hover:bg-editorial transition flex items-center justify-between text-left group cursor-pointer">
+                                <div class="flex items-baseline gap-5">
+                                    <span class="font-display font-black text-lg text-crimson w-8">03</span>
+                                    <div>
+                                        <span class="font-display font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">CONINCA &mdash; Quiénes Somos</span>
+                                        <p class="text-[11px] text-slate-500">Historia desde 1987, trayectoria y respaldo operativo</p>
+                                    </div>
+                                </div>
+                                <span class="text-slate-400 group-hover:text-crimson group-hover:translate-x-1 transition font-bold">&rarr;</span>
+                            </button>
+
+                            <button type="button" onclick="goToSlide(3)" class="w-full py-3.5 px-3 hover:bg-editorial transition flex items-center justify-between text-left group cursor-pointer">
+                                <div class="flex items-baseline gap-5">
+                                    <span class="font-display font-black text-lg text-crimson w-8">04</span>
+                                    <div>
+                                        <span class="font-display font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">Nuestro Why &amp; How</span>
+                                        <p class="text-[11px] text-slate-500">Propuesta de valor para operadoras internacionales</p>
+                                    </div>
+                                </div>
+                                <span class="text-slate-400 group-hover:text-crimson group-hover:translate-x-1 transition font-bold">&rarr;</span>
+                            </button>
+
+                            <button type="button" onclick="goToSlide(4)" class="w-full py-3.5 px-3 hover:bg-editorial transition flex items-center justify-between text-left group cursor-pointer">
+                                <div class="flex items-baseline gap-5">
+                                    <span class="font-display font-black text-lg text-crimson w-8">05</span>
+                                    <div>
+                                        <span class="font-display font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">Nuestra Garantía &amp; Seguridad SIHO/HSE</span>
+                                        <p class="text-[11px] text-slate-500">Indicadores clave, LOPCYMAT, COVENIN, INPSASEL y RNC</p>
+                                    </div>
+                                </div>
+                                <span class="text-slate-400 group-hover:text-crimson group-hover:translate-x-1 transition font-bold">&rarr;</span>
+                            </button>
+
+                            <button type="button" onclick="goToSlide(6)" class="w-full py-3.5 px-3 hover:bg-editorial transition flex items-center justify-between text-left group cursor-pointer">
+                                <div class="flex items-baseline gap-5">
+                                    <span class="font-display font-black text-lg text-crimson w-8">07</span>
+                                    <div>
+                                        <span class="font-display font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">Nuestros Servicios &mdash; Nuestro What</span>
+                                        <p class="text-[11px] text-slate-500">Infraestructura Petrolera / Eléctrica / Civil / Procura y Logística</p>
+                                    </div>
+                                </div>
+                                <span class="text-slate-400 group-hover:text-crimson group-hover:translate-x-1 transition font-bold">&rarr;</span>
+                            </button>
+
+                            <button type="button" onclick="goToSlide(7)" class="w-full py-3.5 px-3 hover:bg-editorial transition flex items-center justify-between text-left group cursor-pointer">
+                                <div class="flex items-baseline gap-5">
+                                    <span class="font-display font-black text-lg text-crimson w-8">08</span>
+                                    <div>
+                                        <span class="font-display font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">Cobertura Nacional</span>
+                                        <p class="text-[11px] text-slate-500">Mapa interactivo: Base Central Maracay y Sucursal Oriente Anaco</p>
+                                    </div>
+                                </div>
+                                <span class="text-slate-400 group-hover:text-crimson group-hover:translate-x-1 transition font-bold">&rarr;</span>
+                            </button>
+
+                            <button type="button" onclick="goToSlide(8)" class="w-full py-3.5 px-3 hover:bg-editorial transition flex items-center justify-between text-left group cursor-pointer">
+                                <div class="flex items-baseline gap-5">
+                                    <span class="font-display font-black text-lg text-crimson w-8">09</span>
+                                    <div>
+                                        <span class="font-display font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">Clientes &amp; Track Record</span>
+                                        <p class="text-[11px] text-slate-500">Operaciones activas en PDVSA y clientes industriales comprobados</p>
+                                    </div>
+                                </div>
+                                <span class="text-slate-400 group-hover:text-crimson group-hover:translate-x-1 transition font-bold">&rarr;</span>
+                            </button>
+
+                            <button type="button" onclick="goToSlide(9)" class="w-full py-3.5 px-3 hover:bg-editorial transition flex items-center justify-between text-left group cursor-pointer">
+                                <div class="flex items-baseline gap-5">
+                                    <span class="font-display font-black text-lg text-crimson w-8">10</span>
+                                    <div>
+                                        <span class="font-display font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">Sedes &amp; Contacto Corporativo</span>
+                                        <p class="text-[11px] text-slate-500">Datos fiscales, WhatsApp directo y documentación para calificación</p>
+                                    </div>
+                                </div>
+                                <span class="text-slate-400 group-hover:text-crimson group-hover:translate-x-1 transition font-bold">&rarr;</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Editorial -->
+                <div class="px-8 sm:px-14 pb-5 flex items-center justify-between text-[11px] text-slate-400 font-display">
+                    <span>02 &nbsp;|&nbsp; Índice General</span>
+                    <span>CONINCA, Consorcio de Ingenieros, C.A.</span>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 03: QUIÉNES SOMOS — FUNDADA EN 1987                        -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-white min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="2">
+                <!-- Tipografía de agua editorial -->
+                <div class="watermark-text font-display font-black text-[110px] sm:text-[150px] leading-none absolute -bottom-6 right-6 tracking-tighter">
+                    1987
+                </div>
+
+                <!-- Encabezado Editorial -->
+                <div class="relative z-10 px-8 sm:px-14 pt-6 flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-8 w-auto" role="img" aria-label="CONINCA">
+                            <use href="#coninca-logo"></use>
+                        </svg>
+                        <span class="h-4 w-px bg-slate-300"></span>
+                        <span class="font-display font-semibold text-xs text-slate-500">Brochure Corporativo</span>
+                    </div>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">03</span>
+                </div>
+
+                <!-- Cuerpo Split Editorial -->
+                <div class="relative z-10 flex-1 px-8 sm:px-14 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="stagger-item stagger-1">
+                            <span class="inline-block px-3 py-1 rounded-full bg-crimson/10 text-crimson font-display font-bold text-[11px] tracking-widest uppercase">
+                                Fundada el 15 de julio de 1987
+                            </span>
+                            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy mt-3 leading-tight">
+                                Casi cuatro décadas construyendo infraestructura en Venezuela.
+                            </h2>
+                        </div>
+
+                        <p class="stagger-item stagger-2 text-sm text-slate-600 leading-relaxed">
+                            <strong>CONINCA, Consorcio de Ingenieros, C.A.</strong> es una firma venezolana de ingeniería, construcción, mantenimiento industrial y procura. Con más de <strong>37 años de trayectoria ininterrumpida</strong>, hemos ejecutado obras civiles, industriales, eléctricas y metalmecánicas para corporaciones privadas, entes públicos y la industria petrolera nacional (<strong>PDVSA</strong>).
+                        </p>
+
+                        <p class="stagger-item stagger-3 text-sm text-slate-600 leading-relaxed">
+                            Combinamos la solidez de nuestra historia operativa con una estructura ágil, diseñada específicamente para responder a los estándares técnicos, administrativos y de seguridad industrial que exigen las operadoras internacionales que inician o expanden operaciones en el país.
+                        </p>
+                    </div>
+
+                    <!-- Tarjeta Visual Derecha: Ficha Corporativa y Cita Institucional -->
+                    <div class="lg:col-span-6 flex flex-col gap-4">
+                        <div class="stagger-item stagger-2 bg-navy text-white rounded-2xl p-6 sm:p-7 shadow-xl relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-24 h-24 bg-crimson/20 rounded-bl-full"></div>
+                            <p class="font-display text-crimson text-3xl font-black leading-none mb-2">&ldquo;</p>
+                            <p class="font-display font-semibold text-base sm:text-lg leading-snug">
+                                Reducimos la curva de aprendizaje operativa en Venezuela y mitigamos los riesgos de ejecución en campo para nuestros socios internacionales.
+                            </p>
+                            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs text-slate-300">
+                                <span class="font-display font-bold text-white uppercase tracking-wider">CONINCA, C.A.</span>
+                                <span>Compromiso Operativo</span>
+                            </div>
+                        </div>
+
+                        <div class="stagger-item stagger-3 grid grid-cols-2 gap-3">
+                            <div class="bg-editorial border border-slate-200 rounded-xl p-4">
+                                <p class="font-display font-bold text-[10px] tracking-widest text-crimson uppercase">Estatus Legal</p>
+                                <p class="font-display font-extrabold text-sm text-navy mt-1">RNC Inscrita y Habilitada</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Vigencia 2026-2027 &bull; Estados financieros auditados 2025.</p>
+                            </div>
+                            <div class="bg-editorial border border-slate-200 rounded-xl p-4">
+                                <p class="font-display font-bold text-[10px] tracking-widest text-royal uppercase">Capacidad Dual</p>
+                                <p class="font-display font-extrabold text-sm text-navy mt-1">Obra + Procura</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Ejecución constructiva centralizada con suministro y acopio propio.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Editorial -->
+                <div class="relative z-10 px-8 sm:px-14 pb-5 flex items-center justify-between text-[11px] text-slate-400 font-display">
+                    <span>03 &nbsp;|&nbsp; CONINCA &mdash; Quiénes Somos</span>
+                    <span>RIF: J-07551514-5</span>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 04: NUESTRO WHY & HOW (PROPUESTA DE VALOR)                 -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-editorial min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="3">
+                <!-- Encabezado Editorial -->
+                <div class="px-8 sm:px-14 pt-6 flex items-center justify-between border-b border-slate-200 pb-4 bg-white">
+                    <div class="flex items-center gap-3">
+                        <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-8 w-auto" role="img" aria-label="CONINCA">
+                            <use href="#coninca-logo"></use>
+                        </svg>
+                        <span class="h-4 w-px bg-slate-300"></span>
+                        <span class="font-display font-semibold text-xs text-slate-500">Brochure Corporativo</span>
+                    </div>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">04</span>
+                </div>
+
+                <!-- Cuerpo Why & How -->
+                <div class="flex-1 px-8 sm:px-14 py-6 flex flex-col justify-center">
+                    <div class="stagger-item stagger-1 mb-6 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <span class="font-display font-bold text-xs tracking-[0.22em] text-crimson uppercase">Propuesta de Valor</span>
+                            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy mt-1">
+                                Nuestro Why &amp; How
+                            </h2>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 max-w-md">
+                            Un modelo diseñado para que las operadoras internacionales ejecuten en Venezuela con previsibilidad, seguridad y un solo punto de contacto.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Columna WHY -->
+                        <div class="stagger-item stagger-2 bg-navy text-white rounded-2xl p-6 sm:p-8 shadow-lg flex flex-col justify-between relative overflow-hidden">
+                            <span class="watermark-text-dark font-display font-black text-7xl absolute -top-2 right-4">WHY</span>
+                            <div>
+                                <div class="inline-flex items-center gap-2 mb-4">
+                                    <span class="w-8 h-1 bg-crimson"></span>
+                                    <span class="font-display font-black text-xl tracking-wider uppercase">Why</span>
+                                </div>
+                                <h3 class="font-display font-bold text-lg sm:text-xl leading-snug mb-3">
+                                    Ser el socio local confiable que elimina la fricción operativa en campo.
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    Operar en el sector energético e industrial venezolano exige conocimiento profundo de las normas locales, logística segura y capacidad real de respuesta. Existimos para ser el <strong>Partner Técnico Integral</strong> que garantiza continuidad, cumplimiento legal y ejecución bajo estándares internacionales.
+                                </p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-white/15 grid grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <p class="text-red-300 font-display font-bold uppercase text-[10px]">Especialización</p>
+                                    <p class="text-white font-semibold mt-0.5">Objeto social técnico en O&amp;G</p>
+                                </div>
+                                <div>
+                                    <p class="text-red-300 font-display font-bold uppercase text-[10px]">Compliance</p>
+                                    <p class="text-white font-semibold mt-0.5">Auditoría y RNC vigente</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna HOW -->
+                        <div class="stagger-item stagger-3 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                            <span class="watermark-text font-display font-black text-7xl absolute -top-2 right-4">HOW</span>
+                            <div>
+                                <div class="inline-flex items-center gap-2 mb-4">
+                                    <span class="w-8 h-1 bg-royal"></span>
+                                    <span class="font-display font-black text-xl text-navy tracking-wider uppercase">How</span>
+                                </div>
+                                <div class="space-y-3.5">
+                                    <div class="flex items-start gap-3">
+                                        <span class="font-display font-black text-sm text-crimson mt-0.5">01</span>
+                                        <div>
+                                            <h4 class="font-display font-bold text-sm text-navy">Presencia Inmediata en el Eje Petrolero</h4>
+                                            <p class="text-xs text-slate-600 mt-0.5">Sucursal y galpones en Anaco respaldados por patio propio en Maracay para movilización ágil y acopio seguro.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-3">
+                                        <span class="font-display font-black text-sm text-crimson mt-0.5">02</span>
+                                        <div>
+                                            <h4 class="font-display font-bold text-sm text-navy">Integración Obra + Procura</h4>
+                                            <p class="text-xs text-slate-600 mt-0.5">Centralizamos la construcción civil, mecánica y eléctrica junto al suministro técnico, evitando fragmentación de proveedores.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-3">
+                                        <span class="font-display font-black text-sm text-crimson mt-0.5">03</span>
+                                        <div>
+                                            <h4 class="font-display font-bold text-sm text-navy">Control Preventivo SIHO / HSE</h4>
+                                            <p class="text-xs text-slate-600 mt-0.5">Supervisión en campo acreditada ante INPSASEL bajo LOPCYMAT, COVENIN y normativa PDVSA.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Editorial -->
+                <div class="px-8 sm:px-14 pb-5 flex items-center justify-between text-[11px] text-slate-400 font-display">
+                    <span>04 &nbsp;|&nbsp; Nuestro Why &amp; How</span>
+                    <span>CONINCA, Consorcio de Ingenieros, C.A.</span>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 05: NUESTRA GARANTÍA (KPIs + SEGURIDAD SIHO/HSE)           -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-white min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="4">
+                <!-- Encabezado Editorial -->
+                <div class="px-8 sm:px-14 pt-6 flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-8 w-auto" role="img" aria-label="CONINCA">
+                            <use href="#coninca-logo"></use>
+                        </svg>
+                        <span class="h-4 w-px bg-slate-300"></span>
+                        <span class="font-display font-semibold text-xs text-slate-500">Brochure Corporativo</span>
+                    </div>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">05</span>
+                </div>
+
+                <!-- Cuerpo Nuestra Garantía -->
+                <div class="flex-1 px-8 sm:px-14 py-5 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+                    <!-- Columna Izquierda: Cifras de Respaldo (estilo Lifting Page 6) -->
+                    <div class="lg:col-span-5 flex flex-col gap-4">
+                        <div class="stagger-item stagger-1">
+                            <span class="font-display font-bold text-xs tracking-[0.22em] text-crimson uppercase">Respaldo Medible</span>
+                            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy mt-1">
+                                Nuestra Garantía
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                                Orientamos cada contrato a resultados verificables en campo, con la meta permanente de <strong>Cero Accidentes</strong> y total transparencia financiera y legal.
+                            </p>
+                        </div>
+
+                        <div class="stagger-item stagger-2 grid grid-cols-2 gap-3.5">
+                            <div class="bg-navy text-white rounded-xl p-4">
+                                <p class="font-display font-black text-3xl text-white">+<span class="counter" data-target="37">0</span></p>
+                                <p class="text-[11px] text-red-300 font-semibold mt-1 uppercase tracking-wider">Años de trayectoria</p>
+                            </div>
+                            <div class="bg-editorial border border-slate-200 rounded-xl p-4">
+                                <p class="font-display font-black text-3xl text-navy"><span class="counter" data-target="4">0</span></p>
+                                <p class="text-[11px] text-slate-600 font-semibold mt-1 uppercase tracking-wider">Verticales de servicio</p>
+                            </div>
+                            <div class="bg-editorial border border-slate-200 rounded-xl p-4">
+                                <p class="font-display font-black text-3xl text-navy"><span class="counter" data-target="2">0</span></p>
+                                <p class="text-[11px] text-slate-600 font-semibold mt-1 uppercase tracking-wider">Bases (Maracay &amp; Anaco)</p>
+                            </div>
+                            <div class="bg-crimson text-white rounded-xl p-4">
+                                <p class="font-display font-black text-3xl">0</p>
+                                <p class="text-[11px] text-red-100 font-semibold mt-1 uppercase tracking-wider">Meta: Cero Accidentes</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: 4 Pilares SIHO/HSE y Compliance -->
+                    <div class="lg:col-span-7 space-y-3.5">
+                        <div class="stagger-item stagger-2 bg-editorial border-l-4 border-crimson rounded-r-xl p-4">
+                            <h3 class="font-display font-extrabold text-sm text-navy">Plan Básico SIHO Vigente (Sep. 2025)</h3>
+                            <p class="text-xs text-slate-600 mt-1">Estructurado bajo la LOPCYMAT, normas COVENIN y normativa técnica de seguridad industrial de PDVSA.</p>
+                        </div>
+                        <div class="stagger-item stagger-3 bg-editorial border-l-4 border-royal rounded-r-xl p-4">
+                            <h3 class="font-display font-extrabold text-sm text-navy">Organización SIHO y Ambiente Acreditada</h3>
+                            <p class="text-xs text-slate-600 mt-1">Departamento dirigido por Coordinador registrado ante INPSASEL, Inspector Ambiental y Servicio de Seguridad y Salud con Médico Ocupacional.</p>
+                        </div>
+                        <div class="stagger-item stagger-4 bg-editorial border-l-4 border-royal rounded-r-xl p-4">
+                            <h3 class="font-display font-extrabold text-sm text-navy">Control Preventivo en Campo</h3>
+                            <p class="text-xs text-slate-600 mt-1">Notificación de riesgos por puesto, charlas diarias de 5 minutos, formación continua (NT-01-2008), vigilancia médica, EPP COVENIN y planes de emergencia.</p>
+                        </div>
+                        <div class="stagger-item stagger-5 bg-editorial border-l-4 border-crimson rounded-r-xl p-4">
+                            <h3 class="font-display font-extrabold text-sm text-navy">Cumplimiento Legal y Financiero (Compliance)</h3>
+                            <p class="text-xs text-slate-600 mt-1">Inscrita y Habilitada ante el RNC (2026-2027, Art. 48 LCP), estados financieros auditados por Contador Público Colegiado y actas estatutarias actualizadas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Editorial -->
+                <div class="px-8 sm:px-14 pb-5 flex items-center justify-between text-[11px] text-slate-400 font-display">
+                    <span>05 &nbsp;|&nbsp; Nuestra Garantía &amp; Seguridad SIHO/HSE</span>
+                    <span>Estándares LOPCYMAT &bull; COVENIN &bull; PDVSA</span>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 06: SEPARADOR EDITORIAL DE IMPACTO                         -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-navy text-white engineering-grid min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="5">
+                <!-- Círculo geométrico sutil -->
+                <div class="absolute -left-20 -bottom-20 w-96 h-96 rounded-full border border-white/10 pointer-events-none"></div>
+                <div class="absolute right-12 top-16 w-24 h-1 bg-crimson"></div>
+
+                <!-- Encabezado Minimalista -->
+                <div class="relative z-10 px-8 sm:px-14 pt-7 flex items-center justify-between">
+                    <span class="font-display font-bold text-xs tracking-[0.22em] text-slate-300 uppercase">CONINCA &bull; Brochure Corporativo</span>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">06</span>
+                </div>
+
+                <!-- Frase Central Editorial (inspirada en Page 7 de Lifting Group) -->
+                <div class="relative z-10 px-8 sm:px-14 my-auto max-w-4xl">
+                    <p class="stagger-item stagger-1 font-display font-bold text-xs sm:text-sm tracking-[0.3em] text-red-400 uppercase mb-4">
+                        Ejecución Llave en Mano en Venezuela
+                    </p>
+                    <h2 class="stagger-item stagger-2 font-display font-black text-4xl sm:text-6xl lg:text-[62px] leading-[1.03] tracking-tight">
+                        OPTIMIZAMOS CADA ETAPA DE SU <span class="text-crimson">OPERACIÓN EN CAMPO.</span>
+                    </h2>
+                    <p class="stagger-item stagger-3 mt-6 text-sm sm:text-base text-slate-300 max-w-2xl font-light leading-relaxed">
+                        Cuatro divisiones especializadas trabajando en sinergia bajo una misma dirección técnica para entregar proyectos a tiempo, con trazabilidad y cero incidentes.
+                    </p>
+                </div>
+
+                <!-- Pie Editorial -->
+                <div class="relative z-10 px-8 sm:px-14 pb-6 flex items-center justify-between text-[11px] text-slate-400 font-display">
+                    <span>06 &nbsp;|&nbsp; Portafolio de Servicios</span>
+                    <button type="button" onclick="goToSlide(6)" class="no-print text-white hover:text-red-300 font-bold tracking-wider uppercase cursor-pointer">
+                        Ver Servicios &rarr;
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 07: NUESTROS SERVICIOS — NUESTRO WHAT (01 AL 04)           -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-white min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="6">
+                <!-- Encabezado Editorial -->
+                <div class="px-8 sm:px-14 pt-6 flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-8 w-auto" role="img" aria-label="CONINCA">
+                            <use href="#coninca-logo"></use>
+                        </svg>
+                        <span class="h-4 w-px bg-slate-300"></span>
+                        <span class="font-display font-semibold text-xs text-slate-500">Brochure Corporativo</span>
+                    </div>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">07</span>
+                </div>
+
+                <!-- Cuerpo Servicios -->
+                <div class="flex-1 px-8 sm:px-14 py-5 flex flex-col justify-center">
+                    <div class="stagger-item stagger-1 mb-5 flex flex-wrap items-end justify-between gap-2">
+                        <div>
+                            <span class="font-display font-bold text-xs tracking-[0.22em] text-crimson uppercase">Nuestro What</span>
+                            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy mt-0.5">
+                                Servicios Integrales
+                            </h2>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium">Ingeniería, Construcción, Mantenimiento Petrolero y Procura</p>
+                    </div>
+
+                    <!-- Grid Editorial 2x2 Numerado (01 - 04) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        <!-- 01 -->
+                        <div class="stagger-item stagger-1 bg-editorial border border-slate-200 hover:border-navy/40 rounded-2xl p-5 transition">
+                            <div class="flex items-center gap-3 mb-2.5">
+                                <span class="font-display font-black text-2xl text-crimson">01</span>
+                                <h3 class="font-display font-extrabold text-sm sm:text-base text-navy uppercase">
+                                    Infraestructura Petrolera y Mecánica
+                                </h3>
+                            </div>
+                            <ul class="space-y-1 text-xs text-slate-600 leading-snug">
+                                <li>&bull; Inspección, reparación y sustitución de tuberías, protección catódica y soldadura (de arco y punto a punto).</li>
+                                <li>&bull; Montaje y reparación de tanques apernados y soldados.</li>
+                                <li>&bull; Obras metalmecánicas, estructuras de gran envergadura y mantenimiento de equipos petroleros.</li>
+                            </ul>
+                        </div>
+
+                        <!-- 02 -->
+                        <div class="stagger-item stagger-2 bg-editorial border border-slate-200 hover:border-navy/40 rounded-2xl p-5 transition">
+                            <div class="flex items-center gap-3 mb-2.5">
+                                <span class="font-display font-black text-2xl text-royal">02</span>
+                                <h3 class="font-display font-extrabold text-sm sm:text-base text-navy uppercase">
+                                    Obras Eléctricas y de Potencia
+                                </h3>
+                            </div>
+                            <ul class="space-y-1 text-xs text-slate-600 leading-snug">
+                                <li>&bull; Construcción de bancadas y subestaciones eléctricas.</li>
+                                <li>&bull; Instalación, actualización y mantenimiento de sistemas eléctricos de alta y baja tensión.</li>
+                                <li>&bull; Reparación de válvulas eléctricas y recuperación de sistemas de iluminación industrial.</li>
+                            </ul>
+                        </div>
+
+                        <!-- 03 -->
+                        <div class="stagger-item stagger-3 bg-editorial border border-slate-200 hover:border-navy/40 rounded-2xl p-5 transition">
+                            <div class="flex items-center gap-3 mb-2.5">
+                                <span class="font-display font-black text-2xl text-royal">03</span>
+                                <h3 class="font-display font-extrabold text-sm sm:text-base text-navy uppercase">
+                                    Obras Civiles e Infraestructura Industrial
+                                </h3>
+                            </div>
+                            <ul class="space-y-1 text-xs text-slate-600 leading-snug">
+                                <li>&bull; Construcción y ampliación de plantas, naves industriales, áreas de inflamables, techos de descarga, garitas y campamentos.</li>
+                                <li>&bull; Vialidad industrial, pavimentación en concreto y asfalto, drenajes y obras hidráulicas.</li>
+                                <li>&bull; Remodelación y rehabilitación integral de edificaciones operativas y administrativas.</li>
+                            </ul>
+                        </div>
+
+                        <!-- 04 -->
+                        <div class="stagger-item stagger-4 bg-editorial border border-slate-200 hover:border-navy/40 rounded-2xl p-5 transition">
+                            <div class="flex items-center gap-3 mb-2.5">
+                                <span class="font-display font-black text-2xl text-crimson">04</span>
+                                <h3 class="font-display font-extrabold text-sm sm:text-base text-navy uppercase">
+                                    Procura, Suministro y Logística
+                                </h3>
+                            </div>
+                            <ul class="space-y-1 text-xs text-slate-600 leading-snug">
+                                <li>&bull; Suministro de materiales de construcción, insumos industriales, eléctricos y ferretería especializada.</li>
+                                <li>&bull; Ejecución de contratos activos de procura para el sector petrolero con trazabilidad técnica.</li>
+                                <li>&bull; Acopio, resguardo y despacho desde patio propio en Maracay y galpones en Anaco con entrega en sitio.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Editorial -->
+                <div class="px-8 sm:px-14 pb-5 flex items-center justify-between text-[11px] text-slate-400 font-display">
+                    <span>07 &nbsp;|&nbsp; Nuestros Servicios</span>
+                    <span>CONINCA, Consorcio de Ingenieros, C.A.</span>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 08: COBERTURA NACIONAL (MAPA REAL DE VENEZUELA)            -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-white min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="7">
+                <!-- Encabezado Editorial -->
+                <div class="px-8 sm:px-14 pt-6 flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-8 w-auto" role="img" aria-label="CONINCA">
+                            <use href="#coninca-logo"></use>
+                        </svg>
+                        <span class="h-4 w-px bg-slate-300"></span>
+                        <span class="font-display font-semibold text-xs text-slate-500">Brochure Corporativo</span>
+                    </div>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">08</span>
+                </div>
+
+                <!-- Cuerpo Mapa + Detalles de Sedes -->
+                <div class="flex-1 px-8 sm:px-14 py-5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Columna Izquierda: Información de Base Dual -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="stagger-item stagger-1">
+                            <span class="font-display font-bold text-xs tracking-[0.22em] text-crimson uppercase">Base Operativa Dual</span>
+                            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy mt-1 leading-tight">
+                                Presencia en Venezuela
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                                Despliegue logístico estratégico entre el Centro del país y el Eje Petrolero Oriental para movilización rápida y atención directa en la <strong>Faja Petrolífera del Orinoco</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Selector Interactivo de Sedes -->
+                        <div id="baseInfoCard" class="stagger-item stagger-2 bg-editorial border border-slate-200 rounded-2xl p-5">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span id="baseTitle" class="font-display font-extrabold text-sm text-navy">
+                                    Sede Principal &mdash; Maracay / Palo Negro
+                                </span>
+                                <span id="baseBadge" class="px-2.5 py-0.5 rounded-full bg-crimson/10 text-crimson text-[10px] font-bold uppercase">
+                                    Base Central
+                                </span>
+                            </div>
+                            <p id="baseDesc" class="text-xs text-slate-600 leading-relaxed">
+                                Av. Las Industrias, Local Macro, Parcela Nro. 12, Urb. Residencias Palo Negro, Edo. Aragua. Oficinas administrativas, ingeniería y patio propio de acopio.
+                            </p>
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                <button type="button" onclick="selectBase('maracay')" id="btnBaseMaracay" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition cursor-pointer">
+                                    Maracay (Aragua)
+                                </button>
+                                <button type="button" onclick="selectBase('anaco')" id="btnBaseAnaco" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:border-navy transition cursor-pointer">
+                                    Anaco (Anzoátegui)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Mapa Cartográfico Real D3 + Natural Earth 50m -->
+                    <div class="lg:col-span-7 flex items-center justify-center stagger-item stagger-2">
+                        <svg id="venezuelaMapSvg" viewBox="0 0 460 390" preserveAspectRatio="xMidYMid meet" class="w-full max-w-[460px] h-auto drop-shadow-sm" role="img" aria-label="Mapa real de Venezuela con sedes en Maracay y Anaco">
+                            <g id="vzlaGeoLayer">
+                                <!-- Silueta de respaldo sin conexión -->
+                                <path d="M 92,48 L 106,56 L 102,72 L 114,68 L 122,42 L 132,36 L 140,46 L 134,62 L 154,68 L 176,78 L 214,76 L 252,78 L 274,88 L 304,80 L 352,74 L 368,78 L 354,88 L 372,102 L 400,116 L 414,138 L 400,164 L 408,196 L 398,236 L 372,256 L 346,264 L 318,256 L 296,266 L 284,306 L 266,348 L 244,364 L 222,344 L 208,296 L 194,256 L 202,210 L 182,190 L 146,184 L 108,184 L 74,178 L 54,158 L 44,132 L 32,110 L 42,84 L 62,62 Z" fill="#0A1A4F" stroke="#1E3A8A" stroke-width="1.8" stroke-linejoin="round"/>
+                            </g>
+                            <g id="vzlaPinsLayer"></g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Pie Editorial -->
+                <div class="px-8 sm:px-14 pb-5 flex items-center justify-between text-[11px] text-slate-400 font-display">
+                    <span>08 &nbsp;|&nbsp; Cobertura Nacional</span>
+                    <span>Centro &bull; Oriente &bull; Faja Petrolífera</span>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 09: CLIENTES & TRACK RECORD (CON LOGOS)                    -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-white min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="8">
+                <!-- Encabezado Editorial -->
+                <div class="px-8 sm:px-14 pt-6 flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-8 w-auto" role="img" aria-label="CONINCA">
+                            <use href="#coninca-logo"></use>
+                        </svg>
+                        <span class="h-4 w-px bg-slate-300"></span>
+                        <span class="font-display font-semibold text-xs text-slate-500">Brochure Corporativo</span>
+                    </div>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">09</span>
+                </div>
+
+                <!-- Cuerpo Clientes & Track Record (inspirado en Page 16 de Lifting Group) -->
+                <div class="flex-1 px-8 sm:px-14 py-5 flex flex-col justify-center gap-4">
+                    <div class="stagger-item stagger-1 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <span class="font-display font-bold text-xs tracking-[0.22em] text-crimson uppercase">Experiencia Comprobada</span>
+                            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy mt-0.5">
+                                Clientes &amp; Track Record
+                            </h2>
+                        </div>
+                        <p class="text-xs text-slate-500 max-w-md">
+                            Proyectos ejecutados con rigurosidad técnica para el sector petrolero nacional, multinacionales de consumo masivo e industrias venezolanas.
+                        </p>
+                    </div>
+
+                    <!-- Destacado PDVSA -->
+                    <div class="stagger-item stagger-2 bg-navy text-white rounded-xl p-3.5 border-l-4 border-crimson shadow-md flex flex-wrap sm:flex-nowrap items-center gap-4">
+                        <div class="shrink-0 w-24 h-12 rounded-lg bg-white p-1.5 flex items-center justify-center">
+                            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/PDV_S.A._logo.svg"
+                                 alt="Logo PDVSA"
+                                 class="max-h-full max-w-full object-contain"
+                                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                            <span class="hidden font-display font-black text-sm tracking-tight text-crimson">PDVSA</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-display font-extrabold text-sm sm:text-base">PDVSA &mdash; Operaciones Activas en el Sector Petrolero</h3>
+                                <span class="px-2 py-0.5 rounded-full bg-crimson text-[10px] font-bold uppercase shrink-0">En Curso</span>
+                            </div>
+                            <p class="text-xs text-slate-200 mt-0.5">
+                                Ejecución activa de trabajos de infraestructura, servicios y contratos de procura para el sector petrolero nacional.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Cuadrícula de Clientes con Logotipos -->
+                    <div class="stagger-item stagger-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <!-- Promotora Blue Loft -->
+                        <div class="bg-editorial border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                                    <img src="https://www.google.com/s2/favicons?domain=blueloftve.com&sz=128" alt="Blue Loft" class="max-h-full max-w-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                    <span class="hidden font-display font-black text-[10px] text-navy">BL</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-navy/10 text-navy text-[10px] font-bold">2025-2026</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-navy">Promotora Blue Loft</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Obras civiles, mampostería estructural y paredes perimetrales (La Guaira).</p>
+                            </div>
+                        </div>
+
+                        <!-- Silos La Veguita / Semeven -->
+                        <div class="bg-editorial border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                                    <img src="https://www.google.com/s2/favicons?domain=semeven.com&sz=128" alt="Semeven" class="max-h-full max-w-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                    <span class="hidden font-display font-black text-[10px] text-emerald-700">SMV</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-navy/10 text-navy text-[10px] font-bold">2022-2024</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-navy">Silos La Veguita / Semeven</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Luminarias, recuperación eléctrica y remodelación (Aragua).</p>
+                            </div>
+                        </div>
+
+                        <!-- Soluciones Nutricionales Nuts -->
+                        <div class="bg-editorial border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                                    <img src="https://www.google.com/s2/favicons?domain=purolomo.com&sz=128" alt="Nuts" class="max-h-full max-w-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                    <span class="hidden font-display font-black text-[10px] text-emerald-800">NUTS</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-navy/10 text-navy text-[10px] font-bold">2018-2021</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-navy">Soluciones Nutricionales Nuts</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Pavimentos en concreto, obras civiles en planta, cavas y garita.</p>
+                            </div>
+                        </div>
+
+                        <!-- Corpomiranda -->
+                        <div class="bg-editorial border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                                    <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" aria-label="Corpomiranda">
+                                        <rect x="2" y="5" width="32" height="6" rx="1.5" fill="#FACC15"/>
+                                        <rect x="2" y="11" width="32" height="6" fill="#0033A0"/>
+                                        <rect x="2" y="17" width="32" height="6" rx="1.5" fill="#CF142B"/>
+                                        <text x="18" y="32" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="6.8" fill="#0A1A4F">MIRANDA</text>
+                                    </svg>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-navy/10 text-navy text-[10px] font-bold">2014</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-navy">Corpomiranda</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Actualización del sistema eléctrico de alta tensión (Valles del Tuy).</p>
+                            </div>
+                        </div>
+
+                        <!-- Estructuras Metálicas Modernas -->
+                        <div class="bg-editorial border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                                    <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" aria-label="EMM">
+                                        <rect x="3" y="4" width="30" height="28" rx="4" fill="#1E293B"/>
+                                        <path d="M8 25L18 9L28 25M12 19H24" stroke="#38BDF8" stroke-width="2" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-navy/10 text-navy text-[10px] font-bold">2013-2015</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-navy">Estructuras Metálicas Modernas</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Infraestructura metálica (Gimnasios Verticales Caracas / Miranda).</p>
+                            </div>
+                        </div>
+
+                        <!-- Lena Construcoes -->
+                        <div class="bg-editorial border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                                    <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" aria-label="Lena Construcoes">
+                                        <rect x="3" y="4" width="30" height="28" rx="4" fill="#0A1A4F"/>
+                                        <text x="18" y="21" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="9" fill="#FFFFFF">LENA</text>
+                                    </svg>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-navy/10 text-navy text-[10px] font-bold">2013-2014</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-navy">Lena Construcoes, C.A.</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Transporte y logística especializada de paneles estructurales (Cúa / Ocumare).</p>
+                            </div>
+                        </div>
+
+                        <!-- Produvisa -->
+                        <div class="bg-editorial border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                                    <img src="https://www.google.com/s2/favicons?domain=produvisa.com&sz=128" alt="Produvisa" class="max-h-full max-w-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                    <span class="hidden font-display font-black text-[9px] text-orange-600">PRV</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-navy/10 text-navy text-[10px] font-bold">2007-2008</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-navy">Produvisa</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Remodelación integral de instalaciones industriales y sanitarias (Aragua).</p>
+                            </div>
+                        </div>
+
+                        <!-- Nestlé de Venezuela -->
+                        <div class="bg-editorial border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="w-14 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nestl%C3%A9_textlogo.svg" alt="Nestlé" class="max-h-full max-w-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                    <span class="hidden font-display font-extrabold text-[10px] text-[#004990]">Nestlé</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-navy/10 text-navy text-[10px] font-bold">2004</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-navy">Nestlé de Venezuela, S.A.</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Edificio de materiales inflamables y techos de descarga (Aragua).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Editorial -->
+                <div class="px-8 sm:px-14 pb-5 flex items-center justify-between text-[11px] text-slate-400 font-display">
+                    <span>09 &nbsp;|&nbsp; Clientes &amp; Track Record</span>
+                    <span>CONINCA, Consorcio de Ingenieros, C.A.</span>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- PÁGINA 10: CONTRAPORTADA — SEDES & CONTACTO CORPORATIVO           -->
+            <!-- ================================================================= -->
+            <section class="slide relative flex flex-col justify-between bg-deep text-white engineering-grid min-h-[620px] lg:aspect-[16/9] overflow-hidden" data-slide="9">
+                <div class="absolute inset-y-0 right-0 w-2.5 bg-crimson"></div>
+
+                <!-- Encabezado Contraportada -->
+                <div class="relative z-10 px-8 sm:px-14 pt-8 flex items-center justify-between">
+                    <span class="font-display font-bold text-xs tracking-[0.22em] text-slate-400 uppercase">Calificación de Proveedores</span>
+                    <span class="font-display font-bold text-xs text-crimson tracking-widest">10</span>
+                </div>
+
+                <!-- Cuerpo Contraportada (inspirado en Page 17 de Lifting Group) -->
+                <div class="relative z-10 flex-1 px-8 sm:px-14 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Identidad y Mensaje Final -->
+                    <div class="lg:col-span-5 flex flex-col items-start gap-5">
+                        <div class="stagger-item stagger-1 bg-white rounded-2xl p-6 shadow-xl flex flex-col items-center w-full max-w-[300px]">
+                            <svg viewBox="0 0 356 212" preserveAspectRatio="xMidYMid meet" class="h-24 w-auto max-w-full" role="img" aria-label="Logo oficial CONINCA">
+                                <use href="#coninca-logo"></use>
+                            </svg>
+                            <span class="mt-2 font-display font-bold text-[10px] tracking-[0.18em] text-[#000054] uppercase">
+                                Consorcio de Ingenieros, C.A.
+                            </span>
+                        </div>
+
+                        <div class="stagger-item stagger-2">
+                            <h2 class="font-display font-black text-2xl sm:text-3xl tracking-tight">
+                                Listos para respaldar su próxima operación.
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                                Documentación legal, credenciales RNC (2026-2027), estados financieros auditados y Plan SIHO completo disponibles a solicitud de los equipos de Procura e Ingeniería.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Sedes y Canales Directos -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="stagger-item stagger-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-white/5 border border-white/10 rounded-xl p-5">
+                                <p class="font-display font-extrabold text-xs tracking-[0.18em] text-crimson uppercase">Sede Principal &amp; Patio</p>
+                                <p class="font-display font-bold text-sm text-white mt-2">Maracay / Palo Negro</p>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                    Av. Las Industrias, Local Macro, Parcela Nro. 12, Urb. Residencias Palo Negro, Estado Aragua, Venezuela.
+                                </p>
+                            </div>
+                            <div class="bg-white/5 border border-white/10 rounded-xl p-5">
+                                <p class="font-display font-extrabold text-xs tracking-[0.18em] text-crimson uppercase">Sucursal Oriente</p>
+                                <p class="font-display font-bold text-sm text-white mt-2">Anaco, Anzoátegui</p>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                    Sucursal registrada y galpones operativos para atención directa en el eje petrolero de Oriente y la Faja Petrolífera.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Datos Fiscales y Botones de Contacto -->
+                        <div class="stagger-item stagger-3 bg-white/5 border border-white/10 rounded-xl p-5 space-y-2.5 text-xs sm:text-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-300"><strong class="text-white">RIF:</strong> J-07551514-5</span>
+                                <button type="button" onclick="copyField('J-07551514-5', 'RIF copiado')" class="no-print text-[11px] text-red-300 hover:text-white font-semibold cursor-pointer">Copiar</button>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-300"><strong class="text-white">Teléfono / WhatsApp:</strong> +58 414-458-9743</span>
+                                <button type="button" onclick="copyField('+58 414-458-9743', 'Teléfono copiado')" class="no-print text-[11px] text-red-300 hover:text-white font-semibold cursor-pointer">Copiar</button>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-300 truncate"><strong class="text-white">Correo:</strong> ConincaConstruye@gmail.com</span>
+                                <button type="button" onclick="copyField('ConincaConstruye@gmail.com', 'Correo copiado')" class="no-print text-[11px] text-red-300 hover:text-white font-semibold shrink-0 cursor-pointer">Copiar</button>
+                            </div>
+                        </div>
+
+                        <div class="stagger-item stagger-4 no-print flex flex-wrap gap-3">
+                            <a href="https://wa.me/584144589743?text=Hola%20CONINCA%2C%20solicito%20informaci%C3%B3n%20y%20credenciales%20corporativas." target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[180px] bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs py-3 px-4 rounded-xl text-center transition shadow">
+                                Contactar por WhatsApp
+                            </a>
+                            <a href="mailto:ConincaConstruye@gmail.com?subject=Solicitud%20de%20Credenciales%20-%20CONINCA" class="flex-1 min-w-[180px] bg-crimson hover:bg-red-700 text-white font-display font-bold text-xs py-3 px-4 rounded-xl text-center transition shadow">
+                                Enviar Correo Electrónico
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Contraportada -->
+                <div class="relative z-10 px-8 sm:px-14 pb-6 flex items-center justify-between text-[11px] text-slate-400 font-display border-t border-white/10 pt-4">
+                    <span>CONINCA, Consorcio de Ingenieros, C.A. &bull; Fundada en 1987</span>
+                    <span>Venezuela</span>
+                </div>
+            </section>
+
+            </div>
+        </div>
+
+        <!-- Barra Inferior de Navegación -->
+        <nav class="no-print mt-4 flex items-center justify-between gap-4 bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-2.5 text-white">
+            <button type="button" id="btnPrev" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-display font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <span>Anterior</span>
+            </button>
+
+            <!-- Indicadores de las 10 páginas -->
+            <div id="slideDots" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1"></div>
+
+            <button type="button" id="btnNext" class="px-3.5 py-2 rounded-lg bg-crimson hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-display font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <span>Siguiente</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </nav>
+    </main>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="no-print fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl opacity-0 translate-y-3 pointer-events-none transition-all duration-300">
+        <span id="toastMessage">Acción completada</span>
+    </div>
+
+    <!-- Modal Generador y Descarga de Código QR -->
+    <div id="qrModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <!-- Encabezado del Modal -->
+            <div class="bg-navy text-white px-5 py-4 flex items-center justify-between border-b-4 border-crimson">
+                <div>
+                    <p class="font-display font-bold text-[10px] tracking-[0.2em] text-red-300 uppercase">Acceso Rápido</p>
+                    <h3 id="qrModalTitle" class="font-display font-extrabold text-base">Código QR del Brochure</h3>
+                </div>
+                <button type="button" id="btnCloseQr" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer" aria-label="Cerrar">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Contenido del Modal -->
+            <div class="p-5 space-y-4">
+                <!-- Selector de destino del QR -->
+                <div class="grid grid-cols-2 gap-2 bg-editorial p-1 rounded-xl border border-slate-200">
+                    <button type="button" id="tabQrBrochure" class="py-2 px-3 rounded-lg text-xs font-display font-bold bg-navy text-white transition cursor-pointer">
+                        Enlace del Brochure
+                    </button>
+                    <button type="button" id="tabQrWhatsapp" class="py-2 px-3 rounded-lg text-xs font-display font-bold text-slate-600 hover:text-navy transition cursor-pointer">
+                        WhatsApp Directo
+                    </button>
+                </div>
+
+                <!-- Campo para pegar el enlace público de la presentación -->
+                <div id="qrUrlBox" class="space-y-1.5">
+                    <label for="qrUrlInput" class="block text-[11px] font-display font-bold text-navy uppercase tracking-wide">
+                        URL pública de esta presentación
+                    </label>
+                    <input type="url" id="qrUrlInput" placeholder="https://tu-enlace-coninca.netlify.app" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:border-royal focus:ring-2 focus:ring-royal/20 outline-none text-slate-800">
+                    <p id="qrUrlHint" class="text-[11px] text-slate-500 leading-snug">
+                        Al publicar este archivo HTML (por ejemplo, gratis en Netlify Drop o en tu web), pega aquí el enlace y el QR se actualizará al instante.
+                    </p>
+                </div>
+
+                <!-- Vista del Código QR -->
+                <div class="flex flex-col items-center justify-center bg-editorial border border-slate-200 rounded-2xl p-5">
+                    <div id="qrCodeRender" class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center min-h-[208px] min-w-[208px]"></div>
+                    <p id="qrCaption" class="mt-3 font-display font-bold text-xs text-navy text-center">
+                        Escanea para abrir el Brochure de CONINCA
+                    </p>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="btnDownloadQr" class="py-2.5 px-4 rounded-xl bg-crimson hover:bg-red-700 text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 transition shadow cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+                        <span>Descargar PNG</span>
+                    </button>
+                    <button type="button" id="btnCopyQrLink" class="py-2.5 px-4 rounded-xl bg-navy hover:bg-royal text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copiar enlace</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lógica Interactiva: Navegación, Contadores Lentos, Mapa Real D3 y Compartir -->
+    <script>
+        (function () {
+            const slideTrack = document.getElementById('slideTrack');
+            const progressBar = document.getElementById('slideProgressBar');
+            const slides = Array.from(document.querySelectorAll('.slide'));
+            const dotsContainer = document.getElementById('slideDots');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const btnFloatPrev = document.getElementById('btnFloatPrev');
+            const btnFloatNext = document.getElementById('btnFloatNext');
+            const counterBadge = document.getElementById('slideCounterBadge');
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            let currentSlide = 0;
+            let toastTimer = null;
+            let counterAnimIds = [];
+            let wheelLocked = false;
+
+            // Crear indicadores de páginas (dots) en la barra inferior
+            const dots = slides.map((_, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('aria-label', `Ir a Página ${idx + 1}`);
+                btn.className = 'w-2 h-2 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer';
+                btn.addEventListener('click', () => goToSlide(idx));
+                dotsContainer.appendChild(btn);
+                return btn;
+            });
+
+            function showToast(message) {
+                toastMessage.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 3000);
+            }
+
+            function copyToClipboard(text, successMsg) {
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    showToast(successMsg);
+                } catch (err) {
+                    showToast('No se pudo copiar automáticamente.');
+                }
+            }
+
+            window.copyField = function (val, msg) {
+                copyToClipboard(val, msg);
+            };
+
+            // Animación lenta de contadores (+37 años en 3.8 segundos)
+            function animateCounters(containerSlide) {
+                counterAnimIds.forEach(id => cancelAnimationFrame(id));
+                counterAnimIds = [];
+
+                const counters = containerSlide.querySelectorAll('.counter');
+                counters.forEach(el => {
+                    const target = parseInt(el.getAttribute('data-target'), 10) || 0;
+                    const duration = target > 10 ? 3800 : 1800;
+                    const startTime = performance.now();
+                    el.textContent = '0';
+
+                    function step(now) {
+                        const progress = Math.min((now - startTime) / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 4);
+                        el.textContent = Math.round(eased * target);
+                        if (progress < 1) {
+                            counterAnimIds.push(requestAnimationFrame(step));
+                        } else {
+                            el.textContent = target;
+                        }
+                    }
+                    counterAnimIds.push(requestAnimationFrame(step));
+                });
+            }
+
+            function goToSlide(index) {
+                if (index < 0 || index >= slides.length) return;
+                currentSlide = index;
+
+                // Desplazamiento horizontal continuo diapositiva por diapositiva
+                if (slideTrack) {
+                    slideTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+                }
+
+                // Actualizar barra de progreso horizontal
+                if (progressBar) {
+                    const pct = ((currentSlide + 1) / slides.length) * 100;
+                    progressBar.style.width = `${pct}%`;
+                }
+
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('active', i === currentSlide);
+                });
+
+                dots.forEach((dot, i) => {
+                    if (i === currentSlide) {
+                        dot.className = 'w-7 h-2 rounded-full bg-crimson transition-all cursor-pointer';
+                    } else {
+                        dot.className = 'w-2 h-2 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer';
+                    }
+                });
+
+                const isFirst = currentSlide === 0;
+                const isLast = currentSlide === slides.length - 1;
+                btnPrev.disabled = isFirst;
+                btnNext.disabled = isLast;
+                if (btnFloatPrev) btnFloatPrev.disabled = isFirst;
+                if (btnFloatNext) btnFloatNext.disabled = isLast;
+
+                const currStr = String(currentSlide + 1).padStart(2, '0');
+                const totStr = String(slides.length).padStart(2, '0');
+                counterBadge.textContent = `${currStr} / ${totStr}`;
+
+                // Disparar contadores lentos si la diapositiva contiene métricas animadas
+                if (slides[currentSlide].querySelector('.counter')) {
+                    animateCounters(slides[currentSlide]);
+                }
+            }
+
+            window.goToSlide = goToSlide;
+
+            // Selector interactivo de bases en el mapa de Venezuela
+            const basesData = {
+                maracay: {
+                    title: 'Sede Principal — Maracay / Palo Negro',
+                    badge: 'Base Central',
+                    desc: 'Av. Las Industrias, Local Macro, Parcela Nro. 12, Urb. Residencias Palo Negro, Edo. Aragua. Oficinas administrativas, ingeniería y patio propio de acopio.'
+                },
+                anaco: {
+                    title: 'Sucursal Oriente — Anaco',
+                    badge: 'Eje Petrolero',
+                    desc: 'Anaco, Edo. Anzoátegui. Sucursal registrada con galpones operativos para movilización rápida, procura y atención directa en Oriente y la Faja Petrolífera.'
+                }
+            };
+
+            window.selectBase = function (key) {
+                const info = basesData[key];
+                if (!info) return;
+                document.getElementById('baseTitle').textContent = info.title;
+                document.getElementById('baseBadge').textContent = info.badge;
+                document.getElementById('baseDesc').textContent = info.desc;
+
+                const btnM = document.getElementById('btnBaseMaracay');
+                const btnA = document.getElementById('btnBaseAnaco');
+                if (key === 'maracay') {
+                    btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition cursor-pointer';
+                    btnA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:border-navy transition cursor-pointer';
+                } else {
+                    btnA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition cursor-pointer';
+                    btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:border-navy transition cursor-pointer';
+                }
+            };
+
+            // Renderizar mapa cartográfico real de Venezuela con D3 + TopoJSON (Natural Earth 1:50m)
+            function renderRealVenezuelaMap() {
+                const geoLayer = document.getElementById('vzlaGeoLayer');
+                const pinsLayer = document.getElementById('vzlaPinsLayer');
+                if (!geoLayer || !pinsLayer) return;
+
+                function drawPins(maracayXY, anacoXY) {
+                    const [mx, my] = maracayXY;
+                    const [ax, ay] = anacoXY;
+                    const midX = (mx + ax) / 2;
+                    const midY = Math.min(my, ay) - 18;
+
+                    pinsLayer.innerHTML = `
+                        <path d="M ${mx},${my} Q ${midX},${midY} ${ax},${ay}" fill="none" stroke="#B8121B" stroke-width="2.2" stroke-dasharray="4 4"/>
+                        <g class="cursor-pointer" onclick="selectBase('maracay')" onmouseenter="selectBase('maracay')" role="button" tabindex="0" aria-label="Sede Principal Maracay">
+                            <circle cx="${mx}" cy="${my}" r="10" fill="#B8121B" class="map-pin-pulse"/>
+                            <circle cx="${mx}" cy="${my}" r="6.5" fill="#B8121B" stroke="#FFFFFF" stroke-width="2.4"/>
+                            <line x1="88" y1="226" x2="${mx}" y2="${my + 8}" stroke="#B8121B" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <rect x="8" y="226" width="152" height="36" rx="7" fill="#FFFFFF" stroke="#B8121B" stroke-width="1.6"/>
+                            <text x="84" y="242" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="10.5" fill="#0A1A4F">Maracay / Palo Negro</text>
+                            <text x="84" y="255" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9" fill="#B8121B">Edo. Aragua (Sede)</text>
+                        </g>
+                        <g class="cursor-pointer" onclick="selectBase('anaco')" onmouseenter="selectBase('anaco')" role="button" tabindex="0" aria-label="Sucursal Oriente Anaco">
+                            <circle cx="${ax}" cy="${ay}" r="10" fill="#B8121B" class="map-pin-pulse"/>
+                            <circle cx="${ax}" cy="${ay}" r="6.5" fill="#B8121B" stroke="#FFFFFF" stroke-width="2.4"/>
+                            <line x1="350" y1="52" x2="${ax + 4}" y2="${ay - 7}" stroke="#0A1A4F" stroke-width="1.5"/>
+                            <rect x="296" y="16" width="154" height="36" rx="7" fill="#FFFFFF" stroke="#0A1A4F" stroke-width="1.6"/>
+                            <text x="373" y="32" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="10.5" fill="#0A1A4F">Anaco, Anzoátegui</text>
+                            <text x="373" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9" fill="#001489">Sucursal Oriente</text>
+                        </g>
+                    `;
+                }
+
+                drawPins([200, 88], [286, 108]);
+
+                if (typeof d3 !== 'undefined' && typeof topojson !== 'undefined') {
+                    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
+                        .then(res => res.json())
+                        .then(world => {
+                            const countries = topojson.feature(world, world.objects.countries);
+                            const venezuela = countries.features.find(f => String(f.id) === '862');
+                            if (!venezuela) return;
+
+                            const projection = d3.geoMercator().fitExtent([[26, 22], [434, 368]], venezuela);
+                            const pathGenerator = d3.geoPath().projection(projection);
+
+                            const svgGeo = d3.select('#vzlaGeoLayer');
+                            svgGeo.selectAll('*').remove();
+
+                            svgGeo.append('path')
+                                .datum(venezuela)
+                                .attr('d', pathGenerator)
+                                .attr('fill', '#0A1A4F')
+                                .attr('stroke', '#1E3A8A')
+                                .attr('stroke-width', 1.6)
+                                .attr('stroke-linejoin', 'round');
+
+                            const fajaCoords = [[-67.2, 7.8], [-65.5, 8.2], [-63.8, 8.4], [-62.2, 8.6]];
+                            const lineGen = d3.line().x(d => projection(d)[0]).y(d => projection(d)[1]).curve(d3.curveCatmullRom);
+                            svgGeo.append('path')
+                                .datum(fajaCoords)
+                                .attr('d', lineGen)
+                                .attr('fill', 'none')
+                                .attr('stroke', 'rgba(255,255,255,0.28)')
+                                .attr('stroke-width', 2)
+                                .attr('stroke-dasharray', '4 3');
+
+                            const maracayXY = projection([-67.5911, 10.2353]);
+                            const anacoXY = projection([-64.4686, 9.4389]);
+                            if (maracayXY && anacoXY) {
+                                drawPins(maracayXY, anacoXY);
+                            }
+                        })
+                        .catch(() => {});
+                }
+            }
+
+            // Controles de navegación
+            btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+            btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+            if (btnFloatPrev) btnFloatPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+            if (btnFloatNext) btnFloatNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'PageDown') goToSlide(currentSlide + 1);
+                if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToSlide(currentSlide - 1);
+            });
+
+            // Desplazamiento horizontal con trackpad o rueda (Shift + rueda o gesto lateral)
+            const deck = document.getElementById('slideDeck');
+            deck.addEventListener('wheel', (e) => {
+                if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 25) {
+                    e.preventDefault();
+                    if (wheelLocked) return;
+                    wheelLocked = true;
+                    if (e.deltaX > 0) goToSlide(currentSlide + 1);
+                    else goToSlide(currentSlide - 1);
+                    setTimeout(() => { wheelLocked = false; }, 900);
+                }
+            }, { passive: false });
+
+            // Gestos táctiles (swipe horizontal)
+            let touchStartX = 0;
+            deck.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            deck.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 45) {
+                    if (diff < 0) goToSlide(currentSlide + 1);
+                    else goToSlide(currentSlide - 1);
+                }
+            }, { passive: true });
+
+            // Pantalla completa, PDF y Compartir
+            document.getElementById('btnFullscreen').addEventListener('click', () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen();
+                    } else {
+                        document.exitFullscreen();
+                    }
+                } catch (err) {
+                    showToast('Pantalla completa no disponible en esta vista.');
+                }
+            });
+
+            document.getElementById('btnPrintPdf').addEventListener('click', () => {
+                window.print();
+            });
+
+            document.getElementById('btnShare').addEventListener('click', () => {
+                const resumen = 'CONINCA, Consorcio de Ingenieros, C.A. (+37 años en Venezuela) | Ingeniería, Construcción, Mantenimiento Petrolero y Procura | Maracay & Anaco | RIF: J-07551514-5 | WhatsApp: +58 414-458-9743 | ConincaConstruye@gmail.com';
+                copyToClipboard(resumen, 'Resumen corporativo copiado para compartir');
+            });
+
+            // Lógica del Modal y Generador de Código QR
+            const qrModal = document.getElementById('qrModal');
+            const qrCodeRender = document.getElementById('qrCodeRender');
+            const qrUrlInput = document.getElementById('qrUrlInput');
+            const qrUrlBox = document.getElementById('qrUrlBox');
+            const qrUrlHint = document.getElementById('qrUrlHint');
+            const qrCaption = document.getElementById('qrCaption');
+            const tabQrBrochure = document.getElementById('tabQrBrochure');
+            const tabQrWhatsapp = document.getElementById('tabQrWhatsapp');
+            const whatsappUrl = 'https://wa.me/584144589743?text=Hola%20CONINCA%2C%20vengo%20desde%20su%20Brochure%20Corporativo%20y%20deseo%20m%C3%A1s%20informaci%C3%B3n.';
+
+            let qrMode = 'brochure';
+
+            // Detecta si la presentación ya está publicada en una URL pública real
+            function getDefaultPublicUrl() {
+                const href = window.location.href || '';
+                const isPublic = /^https?:\/\//i.test(href) && !/localhost|127\.0\.0\.1|srcdoc|blob:/i.test(href);
+                return isPublic ? href : '';
+            }
+
+            function getActiveQrValue() {
+                if (qrMode === 'whatsapp') return whatsappUrl;
+                const typed = (qrUrlInput.value || '').trim();
+                return typed || whatsappUrl;
+            }
+
+            function renderQrCode() {
+                if (!qrCodeRender || typeof QRCode === 'undefined') return;
+                qrCodeRender.innerHTML = '';
+                const value = getActiveQrValue();
+
+                try {
+                    new QRCode(qrCodeRender, {
+                        text: value,
+                        width: 180,
+                        height: 180,
+                        colorDark: '#0A1A4F',
+                        colorLight: '#FFFFFF',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } catch (err) {
+                    qrCodeRender.innerHTML = '<p class="text-xs text-crimson text-center p-4">No se pudo generar el QR. Verifica el enlace.</p>';
+                }
+            }
+
+            function setQrMode(mode) {
+                qrMode = mode;
+                if (mode === 'brochure') {
+                    tabQrBrochure.className = 'py-2 px-3 rounded-lg text-xs font-display font-bold bg-navy text-white transition cursor-pointer';
+                    tabQrWhatsapp.className = 'py-2 px-3 rounded-lg text-xs font-display font-bold text-slate-600 hover:text-navy transition cursor-pointer';
+                    qrUrlBox.classList.remove('hidden');
+                    const hasUrl = (qrUrlInput.value || '').trim().length > 0;
+                    qrCaption.textContent = hasUrl
+                        ? 'Escanea para abrir el Brochure de CONINCA'
+                        : 'Vista previa (WhatsApp) — pega arriba tu enlace publicado';
+                } else {
+                    tabQrWhatsapp.className = 'py-2 px-3 rounded-lg text-xs font-display font-bold bg-emerald-600 text-white transition cursor-pointer';
+                    tabQrBrochure.className = 'py-2 px-3 rounded-lg text-xs font-display font-bold text-slate-600 hover:text-navy transition cursor-pointer';
+                    qrUrlBox.classList.add('hidden');
+                    qrCaption.textContent = 'Escanea para escribir directo al WhatsApp de CONINCA';
+                }
+                renderQrCode();
+            }
+
+            function openQrModal() {
+                const detected = getDefaultPublicUrl();
+                if (detected && !qrUrlInput.value) {
+                    qrUrlInput.value = detected;
+                    qrUrlHint.textContent = 'Enlace público detectado automáticamente. Listo para escanear y descargar.';
+                }
+                qrModal.classList.remove('hidden');
+                qrModal.classList.add('flex');
+                setQrMode(qrMode);
+            }
+
+            function closeQrModal() {
+                qrModal.classList.add('hidden');
+                qrModal.classList.remove('flex');
+            }
+
+            document.getElementById('btnOpenQr').addEventListener('click', openQrModal);
+            document.getElementById('btnCloseQr').addEventListener('click', closeQrModal);
+            qrModal.addEventListener('click', (e) => {
+                if (e.target === qrModal) closeQrModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !qrModal.classList.contains('hidden')) closeQrModal();
+            });
+
+            tabQrBrochure.addEventListener('click', () => setQrMode('brochure'));
+            tabQrWhatsapp.addEventListener('click', () => setQrMode('whatsapp'));
+            qrUrlInput.addEventListener('input', () => {
+                if (qrMode === 'brochure') {
+                    qrCaption.textContent = qrUrlInput.value.trim()
+                        ? 'Escanea para abrir el Brochure de CONINCA'
+                        : 'Vista previa (WhatsApp) — pega arriba tu enlace publicado';
+                    renderQrCode();
+                }
+            });
+
+            document.getElementById('btnCopyQrLink').addEventListener('click', () => {
+                copyToClipboard(getActiveQrValue(), 'Enlace del QR copiado');
+            });
+
+            // Descargar imagen PNG lista para imprimir con marco corporativo de CONINCA
+            document.getElementById('btnDownloadQr').addEventListener('click', () => {
+                try {
+                    const sourceCanvas = qrCodeRender.querySelector('canvas');
+                    const sourceImg = qrCodeRender.querySelector('img');
+                    const exportCanvas = document.createElement('canvas');
+                    exportCanvas.width = 480;
+                    exportCanvas.height = 560;
+                    const ctx = exportCanvas.getContext('2d');
+
+                    // Fondo blanco y franja superior corporativa
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, 480, 560);
+                    ctx.fillStyle = '#0A1A4F';
+                    ctx.fillRect(0, 0, 480, 56);
+                    ctx.fillStyle = '#B8121B';
+                    ctx.fillRect(0, 56, 480, 6);
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = 'bold 20px Montserrat, Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CONINCA — BROCHURE CORPORATIVO', 240, 36);
+
+                    const drawAndSave = (imgSource) => {
+                        ctx.drawImage(imgSource, 70, 92, 340, 340);
+                        ctx.fillStyle = '#0A1A4F';
+                        ctx.font = 'bold 18px Montserrat, Arial, sans-serif';
+                        ctx.fillText(qrMode === 'whatsapp' ? 'CONTACTO DIRECTO WHATSAPP' : 'ESCANEA PARA VER LA PRESENTACIÓN', 240, 480);
+                        ctx.fillStyle = '#64748B';
+                        ctx.font = '14px Inter, Arial, sans-serif';
+                        ctx.fillText('Consorcio de Ingenieros, C.A. • RIF: J-07551514-5', 240, 512);
+
+                        const link = document.createElement('a');
+                        link.download = qrMode === 'whatsapp' ? 'QR_WhatsApp_CONINCA.png' : 'QR_Brochure_CONINCA.png';
+                        link.href = exportCanvas.toDataURL('image/png');
+                        link.click();
+                        showToast('Código QR descargado en PNG');
+                    };
+
+                    if (sourceCanvas) {
+                        drawAndSave(sourceCanvas);
+                    } else if (sourceImg && sourceImg.complete) {
+                        drawAndSave(sourceImg);
+                    } else {
+                        showToast('Espera un segundo a que cargue el QR e intenta de nuevo.');
+                    }
+                } catch (err) {
+                    showToast('No se pudo descargar el PNG en esta vista.');
+                }
+            });
+
+            // Inicialización inmediata de la navegación y carga del mapa
+            goToSlide(0);
+            if (document.readyState === 'complete') {
+                renderRealVenezuelaMap();
+            } else {
+                window.addEventListener('load', renderRealVenezuelaMap);
+            }
+        })();
+    </script>
+</body>
+</html>
